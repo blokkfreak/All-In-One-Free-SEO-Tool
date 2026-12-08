@@ -110,7 +110,6 @@ export const NAV_GROUPS: NavGroup[] = [
     pinned: true,
     items: [
       { href: "/", label: "Dashboard", icon: LayoutDashboard, guided: true },
-      { href: "/welcome", label: "Get started", icon: Sparkles, guided: true },
       { href: "/clients", label: "Clients", icon: Users, guided: true },
       { href: "/seo-chat", label: "SEO chat", icon: Bot, guided: true },
       { href: "/audits", label: "Audits", icon: ClipboardList, guided: true },
