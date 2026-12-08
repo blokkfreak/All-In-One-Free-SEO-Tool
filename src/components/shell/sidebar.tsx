@@ -6,7 +6,6 @@ import { useState } from "react";
 import { motion, LayoutGroup } from "motion/react";
 import { Search, PanelLeftClose, PanelLeftOpen, ChevronDown, ChevronRight } from "lucide-react";
 import { NAV_GROUPS, type NavGroup, type NavItem } from "./nav-items";
-import { ToolDot } from "@/components/tool-dot";
 import { useStoredState } from "@/components/use-stored-state";
 
 /** Alias kept so the render code below reads unchanged. */
@@ -447,22 +446,6 @@ export function Sidebar({
                             <span className="relative z-10 flex-1 truncate">
                               {label}
                             </span>
-                          )}
-                          {/* One dot, one rule — lib/tool-readiness.ts,
-                              shared with the per-client rail and the
-                              launcher cards. It renders nothing when the
-                              answer is genuinely unknown, which is the
-                              case for composed hub pages the import-graph
-                              derivation over-flags: /audits comes back
-                              "needs AI" only because it embeds an
-                              add-client dialog, and an amber dot there
-                              would call a working page broken. */}
-                          {!collapsed && !unread[href] && (
-                            <ToolDot
-                              href={href}
-                              hasAiKey={hasAiKey}
-                              className="relative z-10 ml-auto"
-                            />
                           )}
                           {unread[href] && unread[href] > 0 ? (
                             collapsed ? (
