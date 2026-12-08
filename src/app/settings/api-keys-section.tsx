@@ -11,7 +11,7 @@ import {
   Send,
   AlertCircle,
 } from "lucide-react";
-import { saveApiKey, saveOllamaUrl } from "./key-actions";
+import { saveApiKey, saveOllamaUrl, savePageSpeedKey } from "./key-actions";
 import { Button } from "@/components/ui/button";
 import { safeFetch } from "@/lib/safe-fetch";
 import {
@@ -40,9 +40,11 @@ const tierConfig: Record<
 export function ApiKeysSection({
   configured,
   ollamaUrl,
+  pagespeedConfigured = false,
 }: {
   configured: Record<string, boolean>;
   ollamaUrl: string;
+  pagespeedConfigured?: boolean;
 }) {
   return (
     <div className="space-y-4">
@@ -75,12 +77,31 @@ export function ApiKeysSection({
             ollamaUrl={p.id === "ollama" ? ollamaUrl : undefined}
           />
         ))}
+        <ProviderCard
+          id="provider-pagespeed"
+          name="PageSpeed Insights"
+          description="Higher rate limits (25,000 requests/day) on speed and Core Web Vitals checks instead of the shared anonymous quota."
+          tier="free"
+          envVar="PAGESPEED_API_KEY"
+          keyUrl="https://developers.google.com/speed/docs/insights/v5/get-started"
+          keyUrlLabel="Google PageSpeed API"
+          steps={[
+            "Open the PageSpeed Insights API docs and click 'Get a Key'.",
+            "Pick or create a Google Cloud project (free, 25,000 requests/day).",
+            "Copy the key and paste it below.",
+          ]}
+          keyPrefix="AIza"
+          isConfigured={pagespeedConfigured}
+          onSaveKey={savePageSpeedKey}
+          hideTest
+        />
       </div>
     </div>
   );
 }
 
 function ProviderCard({
+  id,
   providerId,
   name,
   description,
@@ -94,7 +115,10 @@ function ProviderCard({
   isConfigured,
   isOllama = false,
   ollamaUrl,
+  onSaveKey,
+  hideTest = false,
 }: {
+  id?: string;
   providerId?: Provider;
   name: string;
   description: string;
@@ -108,6 +132,8 @@ function ProviderCard({
   isConfigured: boolean;
   isOllama?: boolean;
   ollamaUrl?: string;
+  onSaveKey?: (formData: FormData) => Promise<void>;
+  hideTest?: boolean;
 }) {
   const tier_ = tierConfig[tier];
   const [value, setValue] = useState(isOllama ? (ollamaUrl ?? "") : "");
@@ -126,7 +152,9 @@ function ProviderCard({
     const formData = new FormData();
     formData.set("value", value);
     startTransition(async () => {
-      if (isOllama) {
+      if (onSaveKey) {
+        await onSaveKey(formData);
+      } else if (isOllama) {
         await saveOllamaUrl(formData);
       } else if (providerId) {
         await saveApiKey(providerId, formData);
@@ -158,7 +186,7 @@ function ProviderCard({
 
   return (
     <div
-      id={`provider-${providerId ?? "ollama"}`}
+      id={id ?? `provider-${providerId ?? "ollama"}`}
       className={
         isConfigured
           ? "scroll-mt-20 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.03] backdrop-blur"
@@ -265,7 +293,7 @@ function ProviderCard({
             )}
             {savedFlash ? "Saved" : "Save"}
           </Button>
-          {isConfigured && !value && (
+          {isConfigured && !value && !hideTest && (
             <Button
               type="button"
               onClick={runTest}
@@ -316,7 +344,7 @@ function ProviderCard({
           Stored locally in <code className="rounded bg-white/5 px-1 py-0.5">data.db</code>{" "}
           on this machine. You can also set environment variable{" "}
           <code className="rounded bg-white/5 px-1 py-0.5">{envVar}</code> as an alternative.
-          {isConfigured && !value && (
+          {isConfigured && !value && !hideTest && (
             <>
               {" "}
               <strong>Already configured</strong> — paste a new key above to

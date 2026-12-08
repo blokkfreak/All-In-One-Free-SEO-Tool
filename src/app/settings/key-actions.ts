@@ -54,6 +54,19 @@ export async function saveOllamaUrl(formData: FormData): Promise<void> {
   revalidatePath("/ai-visibility");
 }
 
+export async function savePageSpeedKey(formData: FormData): Promise<void> {
+  await guardAction("settings", formData.get("clientId"));
+  const raw = String(formData.get("value") ?? "").trim();
+  if (raw === "") {
+    await deleteSetting("api.pagespeed");
+  } else {
+    await setSetting("api.pagespeed", raw);
+  }
+  revalidatePath("/settings");
+  revalidatePath("/connect");
+  revalidatePath("/cwv");
+}
+
 export async function setActiveProvider(
   provider: Provider | "ollama",
 ): Promise<void> {

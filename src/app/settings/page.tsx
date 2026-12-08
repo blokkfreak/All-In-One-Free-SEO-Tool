@@ -36,6 +36,7 @@ import {
   getActiveProvider,
   getOllamaUrl,
 } from "@/lib/api-keys";
+import { getPageSpeedKey } from "@/lib/pagespeed";
 import { WebhookForm } from "./webhook-form";
 import { TimeZoneForm } from "./timezone-form";
 import { HostAgentForm } from "./host-agent-form";
@@ -97,6 +98,7 @@ export default async function SettingsPage() {
   const brandFooter = await getSetting<string>("brand.footer_text");
   const { byId: configuredKeys } = await configuredProviders();
   const ollamaUrl = await getOllamaUrl();
+  const pagespeedConfigured = Boolean(await getPageSpeedKey());
   const activeProvider = await getActiveProvider();
   const creditSaverOn = Boolean(
     await getSetting<boolean>("ai.credit_saver.enabled"),
@@ -612,7 +614,11 @@ export default async function SettingsPage() {
                   defaultModel={defaultModel}
                 />
                 <CreditSaverForm initial={creditSaverOn} />
-                <ApiKeysSection configured={configuredKeys} ollamaUrl={ollamaUrl} />
+                <ApiKeysSection
+                  configured={configuredKeys}
+                  ollamaUrl={ollamaUrl}
+                  pagespeedConfigured={pagespeedConfigured}
+                />
               </div>
             </details>
           ) : (
@@ -623,7 +629,11 @@ export default async function SettingsPage() {
                 defaultModel={defaultModel}
               />
               <CreditSaverForm initial={creditSaverOn} />
-              <ApiKeysSection configured={configuredKeys} ollamaUrl={ollamaUrl} />
+              <ApiKeysSection
+                configured={configuredKeys}
+                ollamaUrl={ollamaUrl}
+                pagespeedConfigured={pagespeedConfigured}
+              />
             </>
           )}
         </div>
